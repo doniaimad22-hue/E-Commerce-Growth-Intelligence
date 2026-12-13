@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E-Commerce Growth Intelligence</title>
+<meta name="claude:search" content="Interactive e-commerce analytics dashboard for the Google Merchandise Store GA4 sample (Nov 2020 to Jan 2021). Shows revenue, orders, average order value, device and monthly breakdowns, the purchase funnel and data quality warnings. Filter by device and month. Similar to a Power BI or Looker Studio executive overview.">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f7f9;--card:#fff;--text:#1c2430;--mute:#667085;--line:#e4e7ec;--acc:#0f766e;--warn:#d97706;--onacc:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1319;--card:#171d26;--text:#e8ecf2;--mute:#9aa4b2;--line:#273041;--acc:#2dd4bf;--warn:#fbbf24;--onacc:#0f1319;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1319;--card:#171d26;--text:#e8ecf2;--mute:#9aa4b2;--line:#273041;--acc:#2dd4bf;--warn:#fbbf24;--onacc:#0f1319;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}.sub{color:var(--mute);margin:2px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.banner{border-left:4px solid var(--warn);margin-bottom:14px;font-size:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.grp{display:flex;gap:4px;flex-wrap:wrap}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);padding:6px 12px;border-radius:8px;cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi b{display:block;font-size:24px}.kpi span{color:var(--mute);font-size:13px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:12px}
+.cv{position:relative;height:240px}
+.fr{display:grid;grid-template-columns:110px 1fr 90px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.fb{height:18px;border-radius:4px;background:var(--acc)}.fr small{color:var(--mute)}
+ul{margin:0;padding-left:18px}li{margin:6px 0}.foot{color:var(--mute);font-size:12px;margin-top:14px}
+</style></head><body><main>
+<h1>E-Commerce Growth Intelligence</h1>
+<p class="sub">Google Merchandise Store, GA4 sample data, Nov 2020 to Jan 2021</p>
+<div class="card banner"><b>Data quality notes.</b> Revenue recording is incomplete on Jan 26–31, 2021 (amber bars). Add-to-cart events were not tracked for most of November, so the add-to-cart step is understated.</div>
+<div class="bar"><div class="grp" id="dv"></div><div class="grp" id="mo"></div></div>
+<div class="kpis" id="kp"></div>
+<div class="g"><div class="card"><h2>Daily revenue</h2><div class="cv"><canvas id="c1"></canvas></div></div>
+<div class="card"><h2>Monthly revenue</h2><div class="cv"><canvas id="c2"></canvas></div></div></div>
+<div class="g"><div class="card"><h2>Purchase funnel (users, full period)</h2><div id="fn"></div></div>
+<div class="card"><h2>Key findings</h2><ul>
+<li>Mobile converts as well as desktop (1.55% vs 1.48%), so device is not the main problem.</li>
+<li>About 58% of users who begin checkout do not purchase: the largest controllable loss.</li>
+<li>Peak days: Cyber Monday (Nov 30) and Dec 9–16. December revenue grew about 28% over November.</li>
+<li>January’s drop is partly real (purchase events −51% vs December) and partly a revenue-tracking failure at month end.</li>
+<li>Source data is masked for about 36% of revenue, so channel analysis is directional only.</li></ul></div></div>
+<p class="foot">Cleaned data: 4,880 orders, USD 338,345 total. Static snapshot built from the project’s cleaned dataset.</p>
+</main><script>
+const D={"days":["2020-11-01","2020-11-02","2020-11-03","2020-11-04","2020-11-05","2020-11-06","2020-11-07","2020-11-08","2020-11-09","2020-11-10","2020-11-11","2020-11-12","2020-11-13","2020-11-14","2020-11-15","2020-11-16","2020-11-17","2020-11-18","2020-11-19","2020-11-20","2020-11-21","2020-11-22","2020-11-23","2020-11-24","2020-11-25","2020-11-26","2020-11-27","2020-11-28","2020-11-29","2020-11-30","2020-12-01","2020-12-02","2020-12-03","2020-12-04","2020-12-05","2020-12-06","2020-12-07","2020-12-08","2020-12-09","2020-12-10","2020-12-11","2020-12-12","2020-12-13","2020-12-14","2020-12-15","2020-12-16","2020-12-17","2020-12-18","2020-12-19","2020-12-20","2020-12-21","2020-12-22","2020-12-23","2020-12-24","2020-12-25","2020-12-26","2020-12-27","2020-12-28","2020-12-29","2020-12-30","2020-12-31","2021-01-01","2021-01-02","2021-01-03","2021-01-04","2021-01-05","2021-01-06","2021-01-07","2021-01-08","2021-01-09","2021-01-10","2021-01-11","2021-01-12","2021-01-13","2021-01-14","2021-01-15","2021-01-16","2021-01-17","2021-01-18","2021-01-19","2021-01-20","2021-01-21","2021-01-22","2021-01-23","2021-01-24","2021-01-25","2021-01-26","2021-01-27","2021-01-28","2021-01-29","2021-01-30","2021-01-31"],"devs":["Desktop","Mobile","Tablet"],"rev":{"Desktop":[566,3233,1992,1311,975,1836,1050,2480,1138,2357,1884,1794,3203,1482,1002,2388,3827,2366,1314,2186,1497,982,1979,4231,3963,1602,4126,3196,2188,6623,3250,2418,2737,3830,3701,1629,6082,4839,6273,5501,5779,4363,2883,4687,6370,7425,2985,3883,1420,1013,2369,1912,2702,723,288,266,609,1428,1080,1290,2351,544,634,318,478,561,1340,943,1028,765,721,881,1457,1079,1270,899,456,326,562,1192,3561,2782,3259,1792,1269,2159,531,188,105,123,33,0],"Mobile":[207,1405,1321,660,697,1039,1248,892,940,1684,2534,1555,2547,856,307,2562,2400,1787,1601,2210,488,732,1873,3091,3650,2476,2056,3045,1397,5326,2891,2588,1499,2460,2503,649,2287,3433,3903,5141,4487,1921,1512,3558,3208,3396,3595,2602,1347,386,811,1117,1716,336,264,459,504,497,322,221,171,280,350,206,314,558,597,509,671,445,253,495,918,779,1921,1024,950,155,620,2299,3008,1380,2024,813,1065,1062,728,269,23,67,126,0],"Tablet":[0,56,0,22,120,263,0,184,0,0,10,0,0,0,174,96,0,0,0,0,183,0,389,60,61,55,341,14,277,7,62,138,41,108,121,50,46,415,267,56,56,0,0,105,32,160,15,79,0,0,203,42,0,101,0,0,48,30,16,50,55,137,42,0,42,0,63,0,0,0,0,13,172,0,0,70,0,0,0,265,93,44,130,142,0,132,0,0,0,0,0,0]},"ord":{"Desktop":[9,27,30,25,16,28,16,14,28,35,37,30,54,18,13,37,56,33,22,26,18,15,36,64,54,27,51,38,28,72,55,44,56,51,47,24,63,77,90,79,88,68,41,35,80,85,70,65,29,11,27,33,33,10,7,4,11,21,15,11,16,5,6,6,9,16,19,15,21,9,9,16,25,20,25,21,9,8,7,23,49,33,52,25,17,31,11,5,3,3,2,0],"Mobile":[5,17,19,10,9,21,13,15,20,28,25,24,24,12,7,29,42,25,19,27,13,14,30,41,40,26,33,31,19,61,40,30,28,39,35,15,40,40,46,55,65,33,27,55,51,53,52,38,21,8,19,22,34,9,9,11,8,11,8,8,7,7,6,6,6,11,11,8,10,8,5,8,19,14,23,18,14,4,10,18,33,16,38,14,16,20,11,7,2,3,3,0],"Tablet":[0,1,0,1,1,3,0,2,0,0,1,0,0,0,1,3,0,0,0,0,2,0,3,1,1,1,6,1,2,1,1,3,2,2,2,2,1,3,4,2,1,0,0,1,1,2,1,1,0,0,4,1,0,2,0,0,1,1,1,1,1,1,1,0,1,0,1,0,0,0,0,1,2,0,0,2,0,0,0,4,1,1,1,2,0,2,0,0,0,0,0,0]},"fun":{"All":[["Active users",270154],["Viewed item",61252],["Added to cart",12545],["Began checkout",9715],["Purchased",4066]],"Desktop":[["Users",158917],["Viewed item",36323],["Added to cart",7384],["Began checkout",5665],["Purchased",2352]],"Mobile":[["Users",109195],["Viewed item",24810],["Added to cart",5142],["Began checkout",3968],["Purchased",1688]],"Tablet":[["Users",6250],["Viewed item",1443],["Added to cart",276],["Began checkout",219],["Purchased",85]]},"conv":{"All":1.51,"Desktop":1.48,"Mobile":1.55,"Tablet":1.36}};
+const $=s=>document.querySelector(s),sum=a=>a.reduce((x,y)=>x+y,0),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=n=>n.toLocaleString('en-US'),usd=n=>'$'+fmt(Math.round(n));
+let dev='All',mon='All',ch=[];
+const MON={'All':'All months','2020-11':'Nov 2020','2020-12':'Dec 2020','2021-01':'Jan 2021'};
+function btns(id,items,get,set){$(id).innerHTML='';items.forEach(v=>{const b=document.createElement('button');b.textContent=MON[v]||v;if(get()===v)b.className='on';b.onclick=()=>{set(v);render()};$(id).append(b)})}
+const pick=(s)=>D.days.map((_,i)=>dev==='All'?sum(D.devs.map(v=>D[s][v][i])):D[s][dev][i]);
+function render(){
+ ch.forEach(c=>c.destroy());ch=[];
+ const rev=pick('rev'),ord=pick('ord'),ix=D.days.map((_,i)=>i).filter(i=>mon==='All'||D.days[i].startsWith(mon));
+ btns('#dv',['All',...D.devs],()=>dev,v=>dev=v);btns('#mo',Object.keys(MON),()=>mon,v=>mon=v);
+ const R=sum(ix.map(i=>rev[i])),O=sum(ix.map(i=>ord[i]));
+ $('#kp').innerHTML=[['Revenue',usd(R)],['Orders',fmt(O)],['Avg order value','$'+(R/O).toFixed(2)],['User conversion (Nov–Jan)',D.conv[dev].toFixed(2)+'%']].map(k=>`<div class="card kpi"><b>${k[1]}</b><span>${k[0]}</span></div>`).join('');
+ Chart.defaults.color=css('--mute');Chart.defaults.borderColor=css('--line');
+ const o={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}}};
+ ch.push(new Chart($('#c1'),{type:'bar',data:{labels:ix.map(i=>D.days[i].slice(5)),datasets:[{data:ix.map(i=>rev[i]),backgroundColor:ix.map(i=>D.days[i]>='2021-01-26'?css('--warn'):css('--acc'))}]},options:o}));
+ const ms=['2020-11','2020-12','2021-01'];
+ ch.push(new Chart($('#c2'),{type:'bar',data:{labels:ms.map(m=>MON[m]),datasets:[{data:ms.map(m=>sum(D.days.map((d,i)=>d.startsWith(m)?rev[i]:0))),backgroundColor:css('--acc')}]},options:o}));
+ const f=D.fun[dev];$('#fn').innerHTML=f.map((s,i)=>`<div class="fr"><span>${s[0]}</span><div class="fb" style="width:${Math.max(1,100*s[1]/f[0][1])}%"></div><span>${fmt(s[1])}<br><small>${i?(100*s[1]/f[i-1][1]).toFixed(1)+'% of prev':''}</small></span></div>`).join('');
+}
+matchMedia('(prefers-color-scheme: dark)').onchange=render;render();
+</script></body></html>
